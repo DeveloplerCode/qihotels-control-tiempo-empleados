@@ -10,8 +10,8 @@
         <link href="./assets/css/preload.css" rel="stylesheet" />
         <link href="./assets/img/favicon_redondo.ico" rel="icon" />
         <link rel="manifest" href="./manifest.json" />
-        <meta name="theme-color" content="#663cc1" />
-        <link rel="apple-touch-icon" href="./assets/img/favicon_redondo.ico">
+        <meta name="theme-color" content="#0f2557" />
+        <link rel="apple-touch-icon" href="./assets/img/logo-qi-foog.png" />
         <script src="./js/face-api.min.js"></script>
     </head>
     <body class="container-fluid m-0 p-0 full loaded" id="body">
@@ -41,51 +41,84 @@
         </div>
 
         <!-- SECCION CONTROL EMPLEADOS -->
-        <section id="moduloControlTiempos" class="row m-0 p-0 full d-none-ct">
-            <article id="bannersuperior" class="col-12 mt-0 px-4">
-                <div class="row p-2 align-items-center">
-                    <div class="col-3 col-md-1 pt-1">
-                        <a href="https://pance122.qihotels.net/dashboard"><img src="./assets/img/qi_blanco.png" class="img-fluid" alt="QiSoftApp" /></a>
-                    </div>
-                    <div class="col-9 col-md-2 text-left pt-1">
-                        <h4 class="text-white mb-0">Activos: &nbsp;<strong id="countActivos">0</strong></h4>
-                        <div class="terminal-meta-badges">
-                            <span id="terminalNameBadge" class="terminal-pill">Terminal</span>
-                            <span id="terminalTypeBadge" class="terminal-pill terminal-pill-mode">Documento</span>
+        <section id="moduloControlTiempos" class="dashboard-shell full d-none-ct">
+            <header id="bannersuperior" class="dashboard-header">
+                <div class="dashboard-header-inner">
+                    <!-- Logo + Info Terminal -->
+                    <div class="header-brand-group">
+                        <a href="https://pance122.qihotels.net/dashboard" class="brand-logo-chip" title="QiSoftApp">
+                            <img src="./assets/img/logo-qi-foog.png" class="brand-logo-img" alt="QiSoftApp" />
+                        </a>
+                        <div class="header-terminal-info">
+                            <span class="header-app-label">Control de Tiempos</span>
+                            <div class="terminal-meta-badges">
+                                <span id="terminalNameBadge" class="terminal-pill">Terminal</span>
+                                <span id="terminalTypeBadge" class="terminal-pill terminal-pill-mode">Documento</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-12 col-md-4 pt-2">
-                        <input type="text" id="focusMe" autocomplete="off" autofocus="autofocus" class="form-control fake-disabled" placeholder="Escanee o ingrese documento..." />
+
+                    <!-- Contador Activos -->
+                    <div class="header-stat-chip">
+                        <span class="stat-live-dot"></span>
+                        <span class="stat-label">Activos</span>
+                        <strong id="countActivos" class="stat-value">0</strong>
                     </div>
-                    <div class="col-6 col-md-2 text-left pt-2">
-                        <div class="h5 text-white mb-0 d-flex align-items-center" style="gap: 8px;">
-                            <i id="wifiIcon" class="fas fa-wifi" style="color: rgb(105, 218, 198);"></i>
-                            <span id="isOnline">Online</span>
-                        </div>
-                        <div class="socket-status-mini">
-                            <span id="socketStatusDot" class="status-dot status-dot-connecting"></span>
-                            <span id="socketBadge">Conectando...</span>
+
+                    <!-- Escáner / Entrada Documento -->
+                    <div class="header-scanner-col">
+                        <div class="scanner-input-wrap">
+                            <i class="fas fa-id-card scanner-input-icon"></i>
+                            <input
+                                type="text"
+                                id="focusMe"
+                                autocomplete="off"
+                                autofocus="autofocus"
+                                class="form-control scanner-input fake-disabled"
+                                placeholder="Escanee o ingrese número de documento..."
+                            />
                         </div>
                     </div>
-                    <div class="col-6 col-md-3 pt-2 d-flex align-items-center justify-content-end" style="gap: 12px;">
-                        <div id="contenedor_reloj" class="h4 text-white text-right mb-0"></div>
-                        <button type="button" id="logoutBtn" class="btn-header-logout" title="Cerrar sesión / Desvincular terminal">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </button>
+
+                    <!-- Estado Red + Reloj -->
+                    <div class="header-right-group">
+                        <div class="header-status-chip">
+                            <div class="header-online-row">
+                                <i id="wifiIcon" class="fas fa-wifi"></i>
+                                <span id="isOnline">Online</span>
+                            </div>
+                            <div class="socket-status-mini">
+                                <span id="socketStatusDot" class="status-dot status-dot-connecting"></span>
+                                <span id="socketBadge">Conectando...</span>
+                            </div>
+                        </div>
+
+                        <div class="header-clock-box">
+                            <div id="contenedor_reloj" class="clock-time">-- : -- : --</div>
+                            <div id="contenedor_fecha" class="clock-date"></div>
+                        </div>
                     </div>
                 </div>
-            </article>
+            </header>
 
-            <div id="offline-sync-message" class="col-12 text-center offline-sync-message">
+            <div id="offline-sync-message" class="offline-sync-message">
                 <i class="fas fa-info-circle"></i> Los datos se guardarán localmente y se sincronizarán al recuperar la conexión a internet.
             </div>
 
-            <article class="col-12 py-1 px-5 mt-3">
-                <div class="row" id="workers"></div>
+            <main class="dashboard-main">
+                <div class="row workers-grid" id="workers"></div>
+
+                <!-- Modal Reconocimiento Facial -->
                 <input class="modal_custom-state" id="modal_custom-1" type="checkbox" style="visibility: hidden;" />
                 <div class="modal_custom">
                     <label class="modal_custom__bg" for="modal_custom-1"></label>
                     <div class="modal_custom__inner">
+                        <div class="facial-modal-header">
+                            <span class="facial-modal-badge">
+                                <i class="fas fa-user-check"></i> Verificación Biométrica
+                            </span>
+                            <label for="modal_custom-1" class="facial-modal-close" title="Cerrar">&times;</label>
+                        </div>
                         <div class="face-guide-container">
                             <video id="videoElement" autoplay muted></video>
 
@@ -108,8 +141,8 @@
                         </div>
                     </div>
                 </div>
-                <canvas id="canvasElement" style="visibility: hidden;"></canvas>
-            </article>
+                <canvas id="canvasElement" style="visibility: hidden; display: none;"></canvas>
+            </main>
         </section>
 
         <!-- SECCION EMPAREJAMIENTO DISPOSITIVO (ESTILO EDS TvPairingScreen) -->
@@ -125,8 +158,14 @@
             <div class="eds-ambient-glow eds-ambient-glow-bottom"></div>
 
             <div class="pairing-card">
+                <div class="auth-logo-wrap">
+                    <div class="auth-logo-chip">
+                        <img src="./assets/img/logo-qi-foog.png" alt="QiSoftApp" class="auth-logo-img" />
+                    </div>
+                </div>
+
                 <div class="pairing-badge-wrap">
-                    <span class="pairing-pill-badge">Dispositivo</span>
+                    <span class="pairing-pill-badge">Terminal de Tiempos</span>
                 </div>
 
                 <div class="pairing-header">
@@ -227,12 +266,13 @@
             <div class="eds-ambient-glow eds-ambient-glow-bottom"></div>
 
             <div id="manualCodeCard" class="manual-lock-card">
-                <div class="manual-lock-header">
-                    <div class="manual-lock-icon-wrap">
-                        <div class="manual-lock-icon-inner">
-                            <i class="fas fa-key"></i>
-                        </div>
+                <div class="auth-logo-wrap">
+                    <div class="auth-logo-chip">
+                        <img src="./assets/img/logo-qi-foog.png" alt="QiSoftApp" class="auth-logo-img" />
                     </div>
+                </div>
+
+                <div class="manual-lock-header">
                     <h1 class="pairing-title">Acceso Control de Tiempos</h1>
                     <p class="pairing-subtitle">
                         Ingrese su código de autorización de 16 dígitos para validar esta terminal.
@@ -275,31 +315,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- MODAL CONFIRMACIÓN CERRAR SESIÓN (ESTILO EDS) -->
-        <div id="logoutModal" class="logout-modal-backdrop d-none-ct">
-            <div class="logout-modal-card">
-                <div class="logout-modal-header">
-                    <div class="logout-modal-icon">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </div>
-                    <div class="text-left">
-                        <h3 class="logout-modal-title">¿Cerrar Sesión?</h3>
-                        <p id="logoutStationLabel" class="logout-modal-sub">Pantalla Control de Tiempos</p>
-                    </div>
-                </div>
-                <p class="logout-modal-body">
-                    ¿Está seguro que desea salir? Requerirá volver a emparejar el dispositivo o ingresar un código de activación para continuar.
-                </p>
-                <div class="logout-modal-actions">
-                    <button type="button" id="cancelLogoutBtn" class="logout-btn-cancel">Cancelar</button>
-                    <button type="button" id="confirmLogoutBtn" class="logout-btn-confirm">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>Salir</span>
-                    </button>
-                </div>
-            </div>
-        </div>
 
         <script src="./assets/js/axios.min.js"></script>
         <script src="./assets/js/sweetalert2@11.min.js"></script>
@@ -355,7 +370,7 @@
                         text: 'Hay una actualización lista con mejoras. ¿Deseas aplicarla ahora?',
                         icon: 'info',
                         showCancelButton: true,
-                        confirmButtonColor: '#663cc1',
+                        confirmButtonColor: '#0044cc',
                         cancelButtonColor: '#999',
                         confirmButtonText: 'Sí, actualizar',
                         cancelButtonText: 'Más tarde',
@@ -382,7 +397,7 @@
                     text: 'Instala esta aplicación en tu dispositivo para un acceso más rápido y mejor experiencia.',
                     icon: 'question',
                     showCancelButton: true,
-                    confirmButtonColor: '#663cc1',
+                    confirmButtonColor: '#0044cc',
                     cancelButtonColor: '#999',
                     confirmButtonText: 'Sí, instalar',
                     cancelButtonText: 'Más tarde',

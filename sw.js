@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qisoftapp-cache-v10';
+const CACHE_NAME = 'qisoftapp-cache-v11';
 const urlsToCache = [
   './',
   './index.html',
@@ -10,11 +10,11 @@ const urlsToCache = [
   './assets/js/all.js',
   './js/script2.js',
   './js/face-api.min.js',
-  './assets/img/favicon_redondo.png',
+  './assets/img/favicon_redondo.ico',
+  './assets/img/logo-qi-foog.png',
   './images/qihoteles.png',
   './assets/js/axios.min.js',
-  './assets/js/sweetalert2@11.min.js',
-  './assets/img/qi_blanco.png'
+  './assets/js/sweetalert2@11.min.js'
 ];
 
 self.addEventListener('install', event => {

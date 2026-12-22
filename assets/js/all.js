@@ -40,7 +40,6 @@ addEventListener("DOMContentLoaded", function () {
     // 2. ESTADO GLOBAL DE LA APLICACIÓN
     // =========================================================================
     let isUnlocked = false;
-    let isLogoutModalOpen = false;
     let isFacialModalOpen = false;
     let isDashboardInitialized = false;
     let isDarkMode = (localStorage.getItem(STORAGE_KEYS.THEME) || "dark") === "dark";
@@ -263,16 +262,12 @@ addEventListener("DOMContentLoaded", function () {
     function updateTerminalBadges(deviceName, typeTerminal) {
         const nameEl = document.getElementById("terminalNameBadge");
         const typeEl = document.getElementById("terminalTypeBadge");
-        const logoutLabel = document.getElementById("logoutStationLabel");
 
         if (nameEl && deviceName) {
             nameEl.textContent = deviceName;
         }
         if (typeEl && typeTerminal) {
             typeEl.textContent = String(typeTerminal).toUpperCase();
-        }
-        if (logoutLabel && deviceName) {
-            logoutLabel.textContent = `Terminal: ${deviceName}`;
         }
     }
 
@@ -640,13 +635,9 @@ addEventListener("DOMContentLoaded", function () {
 
     async function handleLock(reasonMessage) {
         isUnlocked = false;
-        isLogoutModalOpen = false;
         stopFacialCamera();
         disconnectAuthSocket();
         wakeLockService.stop();
-
-        const logoutModal = document.getElementById("logoutModal");
-        if (logoutModal) logoutModal.classList.add("d-none-ct");
 
         await clearStorage();
 
@@ -772,7 +763,7 @@ addEventListener("DOMContentLoaded", function () {
     }
 
     function safeFocusScanner() {
-        if (!isUnlocked || isLogoutModalOpen || isFacialModalOpen) return;
+        if (!isUnlocked || isFacialModalOpen) return;
         const el = document.getElementById("focusMe");
         if (el && !el.disabled) {
             el.focus();
@@ -809,6 +800,15 @@ addEventListener("DOMContentLoaded", function () {
         const relojEl = document.getElementById("contenedor_reloj");
         if (relojEl) {
             relojEl.innerHTML = `${horaStr} : ${minStr} : ${segStr} ${ampm}`;
+        }
+        const fechaEl = document.getElementById("contenedor_fecha");
+        if (fechaEl) {
+            fechaEl.textContent = thisMoment.toLocaleDateString("es-CO", {
+                weekday: "short",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+            });
         }
         setTimeout(HoraActual, 1000);
     }
@@ -1105,33 +1105,44 @@ addEventListener("DOMContentLoaded", function () {
         document.getElementById("countActivos").innerHTML = totalItems;
 
         if (list.length <= 0) {
-            document.getElementById("workers").innerHTML = "";
+            document.getElementById("workers").innerHTML = `
+                <div class="workers-empty-state">
+                    <div class="workers-empty-icon">
+                        <i class="fas fa-user-clock"></i>
+                    </div>
+                    <h3 class="workers-empty-title">Sin empleados activos en turno</h3>
+                    <p class="workers-empty-sub">Escanea o ingresa un número de documento en la barra superior para registrar un ingreso.</p>
+                </div>`;
             return;
         }
 
         let section = "";
         for (let index = 0; index < list.length; index++) {
-            section += `<section class="px-3 py-2 border-cuadrilla col-md-3">
-                    <span><span class="h5 titulo-cargo">${list[index].position.toUpperCase()}</span> &nbsp;&nbsp;&nbsp; <span class="h6 text-muted">(${list[index].items.length})</span></span>`;
-            section += `<div class="row">`;
+            section += `<div class="col-12 col-sm-6 col-lg-4 col-xl-3 cargo-column">
+                <section class="border-cuadrilla">
+                    <div class="cargo-header">
+                        <span class="titulo-cargo">${list[index].position.toUpperCase()}</span>
+                        <span class="cargo-count-pill">${list[index].items.length}</span>
+                    </div>
+                    <div class="row">`;
 
             list[index].items.forEach((valor) => {
                 const offlineBadge = valor.isOffline
-                    ? `<span class="badge bg-warning text-dark position-absolute top-0 end-0 translate-middle p-1 rounded-pill" style="font-size: 0.6rem; z-index: 10;">Offline</span>`
+                    ? `<span class="worker-offline-pill">Offline</span>`
                     : "";
 
-                section += `<article class="text-center col-md-4 position-relative">
+                section += `<article class="text-center col-4 position-relative worker-card">
                             ${offlineBadge}
-                            <div class="d-inline-block rounded-circle overflow-hidden">
+                            <div class="worker-avatar-wrap">
                                 <img src="${API.urlImage}/${valor.empleado.employee_avatar}/${valor.empleado.tenantId}"
-                                class="img-fluid img-circle mb-2 shadowed"
+                                class="worker-avatar-img"
                                 alt="Foto de ${valor.empleado.name}">
                             </div>
-                            <strong class="d-block mt-2">${valor.empleado.name}</strong>
+                            <strong class="worker-name">${valor.empleado.name}</strong>
                         </article>`;
             });
 
-            section += `</div></section>`;
+            section += `</div></section></div>`;
         }
 
         document.getElementById("workers").innerHTML = section;
@@ -1783,31 +1794,6 @@ addEventListener("DOMContentLoaded", function () {
             switchToPairingBtn.addEventListener("click", () => {
                 soundService.playKeypadSound();
                 showPairingScreen();
-            });
-        }
-
-        // Logout button + modal (EDS style)
-        const logoutBtn = document.getElementById("logoutBtn");
-        const logoutModal = document.getElementById("logoutModal");
-        const cancelLogoutBtn = document.getElementById("cancelLogoutBtn");
-        const confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
-
-        if (logoutBtn && logoutModal) {
-            logoutBtn.addEventListener("click", () => {
-                isLogoutModalOpen = true;
-                logoutModal.classList.remove("d-none-ct");
-            });
-        }
-        if (cancelLogoutBtn && logoutModal) {
-            cancelLogoutBtn.addEventListener("click", () => {
-                isLogoutModalOpen = false;
-                logoutModal.classList.add("d-none-ct");
-                safeFocusScanner();
-            });
-        }
-        if (confirmLogoutBtn) {
-            confirmLogoutBtn.addEventListener("click", () => {
-                handleLock();
             });
         }
 

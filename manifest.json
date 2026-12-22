@@ -5,11 +5,11 @@
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4a90e2",
+  "theme_color": "#0f2557",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./assets/img/favicon_redondo.png",
+      "src": "./assets/img/logo-qi-foog.png",
       "sizes": "192x192 512x512",
       "type": "image/png"
     }
