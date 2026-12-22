@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <title>Control de Tiempos - QiSoftApp</title>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible" />
+        <link href="./assets/css/all.min.css" rel="stylesheet" />
+        <link href="./assets/css/custom.css" rel="stylesheet" />
+        <link href="./assets/css/preload.css" rel="stylesheet" />
+        <link href="./assets/img/favicon_redondo.ico" rel="icon" />
+        <link rel="manifest" href="./manifest.json" />
+        <meta name="theme-color" content="#663cc1" />
+        <link rel="apple-touch-icon" href="./assets/img/favicon_redondo.ico">
+        <script src="./js/face-api.min.js"></script>
+    </head>
+    <body class="container-fluid m-0 p-0 full loaded" id="body">
+
+        <!-- BANNER CONEXIÓN INTERNET (ESTILO EDS) -->
+        <div id="networkBanner" class="network-banner d-none-ct">
+            <i id="networkBannerIcon" class="fas fa-wifi"></i>
+            <span id="networkBannerText"></span>
+        </div>
+
+        <!-- SECTION PRELOAD -->
+        <div class="preload-overlay d-none" id="preloadCard">
+            <div class="preload-id-card">
+                <div class="preload-photo">
+                    <div class="preload-avatar"></div>
+                </div>
+                <div class="preload-info">
+                    <div class="preload-line short"></div>
+                    <div class="preload-line short"></div>
+                    <div class="preload-line tiny"></div>
+                    <div class="preload-line full"></div>
+                    <div class="preload-line full"></div>
+                    <div class="preload-line mini"></div>
+                </div>
+            </div>
+            <h2 class="preload-dots preload-h2">Un momento por favor </h2>
+        </div>
+
+        <!-- SECCION CONTROL EMPLEADOS -->
+        <section id="moduloControlTiempos" class="row m-0 p-0 full d-none-ct">
+            <article id="bannersuperior" class="col-12 mt-0 px-4">
+                <div class="row p-2 align-items-center">
+                    <div class="col-3 col-md-1 pt-1">
+                        <a href="https://pance122.qihotels.net/dashboard"><img src="./assets/img/qi_blanco.png" class="img-fluid" alt="QiSoftApp" /></a>
+                    </div>
+                    <div class="col-9 col-md-2 text-left pt-1">
+                        <h4 class="text-white mb-0">Activos: &nbsp;<strong id="countActivos">0</strong></h4>
+                        <div class="terminal-meta-badges">
+                            <span id="terminalNameBadge" class="terminal-pill">Terminal</span>
+                            <span id="terminalTypeBadge" class="terminal-pill terminal-pill-mode">Documento</span>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 pt-2">
+                        <input type="text" id="focusMe" autocomplete="off" autofocus="autofocus" class="form-control fake-disabled" placeholder="Escanee o ingrese documento..." />
+                    </div>
+                    <div class="col-6 col-md-2 text-left pt-2">
+                        <div class="h5 text-white mb-0 d-flex align-items-center" style="gap: 8px;">
+                            <i id="wifiIcon" class="fas fa-wifi" style="color: rgb(105, 218, 198);"></i>
+                            <span id="isOnline">Online</span>
+                        </div>
+                        <div class="socket-status-mini">
+                            <span id="socketStatusDot" class="status-dot status-dot-connecting"></span>
+                            <span id="socketBadge">Conectando...</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 pt-2 d-flex align-items-center justify-content-end" style="gap: 12px;">
+                        <div id="contenedor_reloj" class="h4 text-white text-right mb-0"></div>
+                        <button type="button" id="logoutBtn" class="btn-header-logout" title="Cerrar sesión / Desvincular terminal">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <div id="offline-sync-message" class="col-12 text-center offline-sync-message">
+                <i class="fas fa-info-circle"></i> Los datos se guardarán localmente y se sincronizarán al recuperar la conexión a internet.
+            </div>
+
+            <article class="col-12 py-1 px-5 mt-3">
+                <div class="row" id="workers"></div>
+                <input class="modal_custom-state" id="modal_custom-1" type="checkbox" style="visibility: hidden;" />
+                <div class="modal_custom">
+                    <label class="modal_custom__bg" for="modal_custom-1"></label>
+                    <div class="modal_custom__inner">
+                        <div class="face-guide-container">
+                            <video id="videoElement" autoplay muted></video>
+
+                            <!-- Marco de alineación facial tipo DNI -->
+                            <div class="face-guide">
+                                <div class="guide-oval"></div>
+
+                                <!-- Contador regresivo -->
+                                <div class="mini-countdown">
+                                    <svg width="36" height="36">
+                                        <circle class="countdown-bg" cx="18" cy="18" r="16" />
+                                        <circle class="countdown-progress" cx="18" cy="18" r="16" />
+                                    </svg>
+                                    <div class="countdown-number">10</div>
+                                </div>
+
+                                <div class="instruction">Coloca tu rostro dentro del óvalo</div>
+                                <div class="feedback-message"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="canvasElement" style="visibility: hidden;"></canvas>
+            </article>
+        </section>
+
+        <!-- SECCION EMPAREJAMIENTO DISPOSITIVO (ESTILO EDS TvPairingScreen) -->
+        <section id="seccionPairing" class="auth-screen d-none-ct">
+            <div class="auth-theme-switcher">
+                <button type="button" id="themeTogglePairing" class="theme-toggle-btn" title="Cambiar modo Claro / Oscuro">
+                    <i class="fas fa-sun theme-toggle-icon"></i>
+                    <span class="theme-toggle-label">Modo Claro</span>
+                </button>
+            </div>
+
+            <div class="eds-ambient-glow eds-ambient-glow-top"></div>
+            <div class="eds-ambient-glow eds-ambient-glow-bottom"></div>
+
+            <div class="pairing-card">
+                <div class="pairing-badge-wrap">
+                    <span class="pairing-pill-badge">Dispositivo</span>
+                </div>
+
+                <div class="pairing-header">
+                    <h1 class="pairing-title">Emparejar dispositivo</h1>
+                    <p class="pairing-subtitle">
+                        Vincula esta pantalla fácilmente desde tu panel
+                        <strong class="accent-text">QiSoftApp Control de Tiempos</strong>.
+                    </p>
+                </div>
+
+                <!-- QR + Código de 6 caracteres con Overlay Anti-Robot / Audio Unlock -->
+                <div class="pairing-stage">
+                    <div id="pairingVerifyOverlay" class="pairing-verify-overlay">
+                        <button type="button" id="pairingVerifyBtn" class="pairing-verify-btn">
+                            <i class="fas fa-robot"></i>
+                            <span>Haz clic aquí para verificar que no eres un robot</span>
+                        </button>
+                    </div>
+
+                    <div id="pairingContentWrapper" class="pairing-content-grid pairing-blurred">
+                        <!-- Izquierda: QR -->
+                        <div class="pairing-qr-box">
+                            <div id="pairingQrLoader" class="pairing-qr-loader">
+                                <i class="fas fa-circle-notch fa-spin"></i>
+                            </div>
+                            <img id="pairingQrImg" src="" alt="QR Code de Emparejamiento" class="pairing-qr-img d-none-ct" />
+                        </div>
+
+                        <!-- Derecha: Código de vinculación -->
+                        <div class="pairing-code-col">
+                            <span class="pairing-code-label">CÓDIGO DE VINCULACIÓN</span>
+                            <div class="pairing-code-box">
+                                <div id="pairingCodeLoader" class="pairing-code-loader">
+                                    <i class="fas fa-circle-notch fa-spin"></i>
+                                </div>
+                                <span id="pairingShortCode" class="pairing-short-code d-none-ct"></span>
+                            </div>
+
+                            <div class="pairing-meta-row">
+                                <span id="pairingCountdown" class="pairing-countdown">Expira en 10:00</span>
+                                <button type="button" id="regenerateCodeBtn" class="pairing-regen-btn" title="Generar nuevo código">
+                                    <i class="fas fa-sync-alt"></i> Nuevo código
+                                </button>
+                            </div>
+
+                            <div class="pairing-ws-pill">
+                                <span id="pairingSocketDot" class="status-dot status-dot-connecting"></span>
+                                <span id="pairingSocketStatus">Esperando vinculación en tiempo real...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pairing-divider"></div>
+
+                <!-- Instrucciones: Dos formas de vincular -->
+                <div class="pairing-instructions">
+                    <h3 class="pairing-instructions-title">Dos formas de vincular:</h3>
+
+                    <div class="pairing-step">
+                        <span class="pairing-step-num">1</span>
+                        <p>
+                            <strong>Desde tu teléfono móvil:</strong>
+                            Escanea el código QR para autorizar esta pantalla al instante.
+                        </p>
+                    </div>
+
+                    <div class="pairing-step">
+                        <span class="pairing-step-num">2</span>
+                        <p>
+                            <strong>Desde el panel administrativo:</strong>
+                            Accede a <strong class="accent-text">QiSoftApp</strong> e introduce el código en
+                            <em>Configuración → Terminales de Empleados → Crear / Vincular dispositivo</em>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Cambiar a ingreso manual de 16 dígitos -->
+                <div class="pairing-footer-switch">
+                    <button type="button" id="switchToManualBtn" class="auth-switch-link">
+                        <i class="fas fa-key"></i>
+                        <span>¿Tienes un código de 16 dígitos? Ingresar manualmente</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCION PARA SOLICITAR CODIGO MANUAL DE 16 DIGITOS (ESTILO EDS CodeLockScreen) -->
+        <section id="seccioncode" class="auth-screen d-none-ct">
+            <div class="auth-theme-switcher">
+                <button type="button" id="themeToggleManual" class="theme-toggle-btn" title="Cambiar modo Claro / Oscuro">
+                    <i class="fas fa-sun theme-toggle-icon"></i>
+                    <span class="theme-toggle-label">Modo Claro</span>
+                </button>
+            </div>
+
+            <div class="eds-ambient-glow eds-ambient-glow-top"></div>
+            <div class="eds-ambient-glow eds-ambient-glow-bottom"></div>
+
+            <div id="manualCodeCard" class="manual-lock-card">
+                <div class="manual-lock-header">
+                    <div class="manual-lock-icon-wrap">
+                        <div class="manual-lock-icon-inner">
+                            <i class="fas fa-key"></i>
+                        </div>
+                    </div>
+                    <h1 class="pairing-title">Acceso Control de Tiempos</h1>
+                    <p class="pairing-subtitle">
+                        Ingrese su código de autorización de 16 dígitos para validar esta terminal.
+                    </p>
+                </div>
+
+                <div class="code-input-container">
+                    <div class="code-block">
+                        <input type="text" class="code-input uppercase" maxlength="4" data-index="0" autocomplete="off" />
+                    </div>
+                    <div class="dash">-</div>
+                    <div class="code-block">
+                        <input type="text" class="code-input uppercase" maxlength="4" data-index="1" autocomplete="off" />
+                    </div>
+                    <div class="dash">-</div>
+                    <div class="code-block">
+                        <input type="text" class="code-input uppercase" maxlength="4" data-index="2" autocomplete="off" />
+                    </div>
+                    <div class="dash">-</div>
+                    <div class="code-block">
+                        <input type="text" class="code-input uppercase" maxlength="4" data-index="3" autocomplete="off" />
+                    </div>
+                </div>
+
+                <div id="manualCodeError" class="manual-code-error d-none-ct">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="manualCodeErrorText">Código inválido</span>
+                </div>
+
+                <button type="button" class="btn-authorize-manual" id="submitBtn" disabled>
+                    <i class="fas fa-shield-alt"></i>
+                    <span id="submitBtnText">Autorizar Acceso</span>
+                </button>
+
+                <div class="pairing-footer-switch">
+                    <button type="button" id="switchToPairingBtn" class="auth-switch-link">
+                        <i class="fas fa-tv"></i>
+                        <span>Emparejar dispositivo con Código QR</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODAL CONFIRMACIÓN CERRAR SESIÓN (ESTILO EDS) -->
+        <div id="logoutModal" class="logout-modal-backdrop d-none-ct">
+            <div class="logout-modal-card">
+                <div class="logout-modal-header">
+                    <div class="logout-modal-icon">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </div>
+                    <div class="text-left">
+                        <h3 class="logout-modal-title">¿Cerrar Sesión?</h3>
+                        <p id="logoutStationLabel" class="logout-modal-sub">Pantalla Control de Tiempos</p>
+                    </div>
+                </div>
+                <p class="logout-modal-body">
+                    ¿Está seguro que desea salir? Requerirá volver a emparejar el dispositivo o ingresar un código de activación para continuar.
+                </p>
+                <div class="logout-modal-actions">
+                    <button type="button" id="cancelLogoutBtn" class="logout-btn-cancel">Cancelar</button>
+                    <button type="button" id="confirmLogoutBtn" class="logout-btn-confirm">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Salir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script src="./assets/js/axios.min.js"></script>
+        <script src="./assets/js/sweetalert2@11.min.js"></script>
+        <script src="./assets/js/socket.io.min.js"></script>
+        <script src="./assets/js/db.js"></script>
+        <script src="./assets/js/all.js"></script>
+        <script src="./js/script2.js"></script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                let refreshing = false;
+
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!refreshing) {
+                        refreshing = true;
+                        window.location.reload();
+                    }
+                });
+
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('./sw.js').then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+
+                        if (registration.waiting) {
+                            showUpdatePrompt(registration.waiting);
+                            return;
+                        }
+
+                        if (registration.installing) {
+                            trackInstalling(registration.installing);
+                            return;
+                        }
+
+                        registration.addEventListener('updatefound', () => {
+                            trackInstalling(registration.installing);
+                        });
+
+                    }).catch(function(err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+                });
+
+                function trackInstalling(worker) {
+                    worker.addEventListener('statechange', () => {
+                        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                            showUpdatePrompt(worker);
+                        }
+                    });
+                }
+
+                function showUpdatePrompt(worker) {
+                    Swal.fire({
+                        title: '¡Nueva versión disponible!',
+                        text: 'Hay una actualización lista con mejoras. ¿Deseas aplicarla ahora?',
+                        icon: 'info',
+                        showCancelButton: true,
+                        confirmButtonColor: '#663cc1',
+                        cancelButtonColor: '#999',
+                        confirmButtonText: 'Sí, actualizar',
+                        cancelButtonText: 'Más tarde',
+                        allowOutsideClick: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            worker.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                }
+            }
+
+            // Lógica para instalar la PWA
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                showInstallPrompt();
+            });
+
+            function showInstallPrompt() {
+                Swal.fire({
+                    title: '¡Instalar Aplicación!',
+                    text: 'Instala esta aplicación en tu dispositivo para un acceso más rápido y mejor experiencia.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#663cc1',
+                    cancelButtonColor: '#999',
+                    confirmButtonText: 'Sí, instalar',
+                    cancelButtonText: 'Más tarde',
+                    allowOutsideClick: false
+                }).then((result) => {
+                    if (result.isConfirmed && deferredPrompt) {
+                        deferredPrompt.prompt();
+                        deferredPrompt.userChoice.then(() => {
+                            deferredPrompt = null;
+                        });
+                    }
+                });
+            }
+
+            window.addEventListener('appinstalled', (evt) => {
+                console.log('Aplicación instalada correctamente', evt);
+            });
+        </script>
+    </body>
+</html>

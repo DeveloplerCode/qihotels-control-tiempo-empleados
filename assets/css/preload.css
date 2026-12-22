@@ -1,0 +1,165 @@
+ :root {
+            --overlay-bg: rgba(15, 12, 41, 0.92);
+            --card-bg: rgba(60, 52, 119, 0.9);
+            --avatar-bg: rgba(38, 22, 69, 0.8);
+            --line-light: rgba(114, 109, 138, 0.7);
+            --line-dark: rgba(28, 9, 51, 0.8);
+            --glow-color: rgba(138, 43, 226, 0.3);
+        }
+
+        .fake-disabled {
+            background-color: #eee;
+            color: #666;
+            pointer-events: none; /* evita clics con mouse */
+        }
+       
+
+        .preload-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            flex-direction: column;
+            z-index: 9999;
+        }
+
+        .preload-id-card {
+            width: 380px;
+            height: 200px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            display: flex;
+            padding: 25px;
+            gap: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            align-items: flex-start; /* <-- Alinea texto y foto arriba */
+        }
+
+        .preload-id-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                var(--glow-color) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+
+        .preload-photo {
+            width: 100px;
+            height: 130px;
+            background: rgba(107, 103, 130, 0.6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preload-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--avatar-bg);
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* separa la cabeza del cuerpo */
+        .preload-avatar::after {
+            content: "";
+            position: absolute;
+            bottom: -30px; /* más espacio */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95px;   /* un poquito más ancho para compensar */
+            height: 55px;
+            background: var(--avatar-bg);
+            border-radius: 50px 50px 0 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .preload-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* empieza desde arriba */
+            gap: 14px;
+            padding-top: 0; /* quita el padding extra */
+        }
+
+        .preload-line {
+            height: 12px;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preload-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.1) 50%, 
+                transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        .preload-line.short { width: 75%; background: var(--line-light); }
+        .preload-line.tiny { width: 45%; background: var(--line-light); }
+        .preload-line.full { width: 95%; background: var(--line-dark); }
+        .preload-line.mini { width: 55%; background: var(--line-dark); }
+
+        .preload-h2 {
+            color: white;
+            text-align: center;
+            margin-top: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(30deg) translate(-30%, -30%); }
+            100% { transform: rotate(30deg) translate(30%, 30%); }
+        }
+
+        .preload-dots::after {
+            content: "";
+            display: inline-block;
+            width: 1em;
+            text-align: left;
+            animation: dots 2.1s steps(3, end) infinite;
+        }
+
+        @keyframes dots {
+            0%   { content: ""; }
+            23%  { content: "."; }
+            46%  { content: ".."; }
+            75% { content: "..."; }
+            100% { content: "...."; }
+        }

@@ -1,0 +1,56 @@
+name: CI/CD Pipeline - Control de Tiempos Deploy
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Descargar código
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js para validaciones
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 3. Validar archivos clave, sintaxis JS y JSON
+        run: |
+          test -f index.html
+          test -f manifest.json
+          test -f sw.js
+          test -f assets/js/socket.io.min.js
+          node --check assets/js/all.js
+          node --check assets/js/db.js
+          node --check sw.js
+          node --check js/script2.js
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+
+      - name: 4. Desplegar proyecto estático a cPanel vía FTP
+        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'))) && success()
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          security: loose
+          local-dir: ./
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            **/node_modules/**
+            **/.htaccess
+            **/.well-known/**
+            **/.idea/**
+            **/.cgi-bin/**
+            **/.ftpquota/**
