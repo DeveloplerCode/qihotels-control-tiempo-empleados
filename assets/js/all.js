@@ -1148,17 +1148,39 @@ addEventListener("DOMContentLoaded", function () {
         document.getElementById("workers").innerHTML = section;
     }
 
+    const WELCOME_SOUNDS = [
+        "sound/Bienveno-turno.mp3",
+        "sound/otro-audio-bienvenido.mp3",
+    ];
+    const GOODBYE_SOUND = "sound/adios-turno.mp3";
+    let currentPunchAudio = null;
+
     function sonido(value) {
         try {
-            let src = "sound/offline.mp3";
+            let src = null;
             if (value === "ingreso" || value === "tarde") {
-                src = "sound/welcome.mp3";
+                src = WELCOME_SOUNDS[Math.floor(Math.random() * WELCOME_SOUNDS.length)];
             } else if (value === "salida") {
-                src = "sound/bye.mp3";
+                src = GOODBYE_SOUND;
             } else if (value === "no") {
                 src = "sound/again.mp3";
             }
+
+            if (!src) {
+                ponerCursor();
+                return {
+                    play: () => {},
+                    onEnd: (cb) => setTimeout(cb, 300),
+                };
+            }
+
+            if (currentPunchAudio) {
+                currentPunchAudio.pause();
+                currentPunchAudio.currentTime = 0;
+            }
+
             const sound = new Audio(src);
+            currentPunchAudio = sound;
             sound.play().catch(() => {});
             ponerCursor();
             return {
